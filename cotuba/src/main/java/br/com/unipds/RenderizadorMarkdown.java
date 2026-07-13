@@ -7,65 +7,55 @@ import org.commonmark.node.Text;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 
-import java.io.IOException;
-import java.nio.file.FileSystems;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.PathMatcher;
 import java.util.List;
-import java.util.stream.Stream;
 
 public class RenderizadorMarkdown {
 
-  public List<String> renderizar(Path diretorioMD) {
-    PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:**/*.md");
-    try (Stream<Path> streamMDs = Files.list(diretorioMD)) {
-      List<Path> arquivosMD = streamMDs.filter(matcher::matches).sorted().toList();
-      if (arquivosMD.isEmpty()) {
-        throw new IllegalStateException(
-            "Não foram encontrados capítulos (arquivos .md) no diretório: "
-                + diretorioMD.toAbsolutePath());
-      }
+  public List<Capitulo> renderizar(Path diretorioMDs) {
 
-      return arquivosMD.stream()
-          .map(
-              arquivoMD -> {
-                Parser parser = Parser.builder().build();
-                Node document = null;
-                try {
-                  document = parser.parseReader(Files.newBufferedReader(arquivoMD));
-                  document.accept(
-                      new AbstractVisitor() {
-                        @Override
-                        public void visit(Heading heading) {
-                          if (heading.getLevel() == 1) {
-                            // capítulo
-                            String tituloDoCapitulo = ((Text) heading.getFirstChild()).getLiteral();
-                            // TODO: usar título do capítulo
-                          } else if (heading.getLevel() == 2) {
-                            // seção
-                          } else if (heading.getLevel() == 3) {
-                            // título
-                          }
+    RepositorioMarkdowns repositorioMarkdowns = new RepositorioMarkdowns();
+    List<Capitulo> capitulos = repositorioMarkdowns.buscar(diretorioMDs);
+
+    return capitulos.stream()
+        .map(
+            capitulo -> {
+              Parser parser = Parser.builder().build();
+              Node document = null;
+              try {
+                String markdown = capitulo.getMarkdown();
+
+                document = parser.parse(markdown);
+                document.accept(
+                    new AbstractVisitor() {
+                      @Override
+                      public void visit(Heading heading) {
+                        if (heading.getLevel() == 1) {
+                          // capítulo
+                          String tituloDoCapitulo = ((Text) heading.getFirstChild()).getLiteral();
+                          capitulo.setTitulo(tituloDoCapitulo);
+                        } else if (heading.getLevel() == 2) {
+                          // seção
+                        } else if (heading.getLevel() == 3) {
+                          // título
                         }
-                      });
-                } catch (Exception ex) {
-                  throw new IllegalStateException(
-                      "Erro ao fazer parse do arquivo " + arquivoMD, ex);
-                }
+                      }
+                    });
+              } catch (Exception ex) {
+                throw new IllegalStateException(
+                    "Erro ao fazer parse do arquivo " + capitulo.getArquivoMarkdown(), ex);
+              }
 
-                try {
-                  HtmlRenderer renderer = HtmlRenderer.builder().build();
-                  return renderer.render(document);
-                } catch (Exception ex) {
-                  throw new IllegalStateException(
-                      "Erro ao renderizar para HTML o arquivo " + arquivoMD, ex);
-                }
-              })
-          .toList();
-    } catch (IOException ex) {
-      throw new IllegalStateException(
-          "Erro tentando encontrar arquivos .md em " + diretorioMD.toAbsolutePath(), ex);
-    }
+              try {
+                HtmlRenderer renderer = HtmlRenderer.builder().build();
+                String html = renderer.render(document);
+                capitulo.setHtml(html);
+                return capitulo;
+              } catch (Exception ex) {
+                throw new IllegalStateException(
+                    "Erro ao renderizar para HTML o arquivo " + capitulo.getArquivoMarkdown(), ex);
+              }
+            })
+        .toList();
   }
 }

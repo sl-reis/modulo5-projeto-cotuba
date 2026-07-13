@@ -16,41 +16,43 @@ import java.util.List;
 
 public class GeradorPDF {
 
-  public void gerarPDF(List<String> htmls, Path arquivoSaida) {
-    try (var writer = new PdfWriter(Files.newOutputStream(arquivoSaida));
+  public void gerarPDF(Ebook ebook) {
+    try (var writer = new PdfWriter(Files.newOutputStream(ebook.getArquivoSaida()));
         var pdf = new PdfDocument(writer);
         var pdfDocument = new Document(pdf)) {
 
-      // TODO: definir título e autor para o livro
-      pdf.getDocumentInfo().setTitle("Livro");
-      pdf.getDocumentInfo().setAuthor("Autor");
+      pdf.getDocumentInfo().setTitle(ebook.getTitulo());
+      pdf.getDocumentInfo().setAuthor(ebook.getAutor());
 
-      htmls.forEach(
-          html -> {
-            List<IElement> convertToElements = HtmlConverter.convertToElements(html);
+      ebook
+          .getCapitulos()
+          .forEach(
+              capitulo -> {
+                List<IElement> convertToElements =
+                    HtmlConverter.convertToElements(capitulo.getHtml());
 
-            if (pdf.getNumberOfPages() == 0) {
-              pdf.addNewPage();
-            }
-            PdfOutline rootOutline = pdf.getOutlines(false);
-            if (rootOutline == null) {
-              pdf.initializeOutlines();
-              rootOutline = pdf.getOutlines(false);
-            }
+                if (pdf.getNumberOfPages() == 0) {
+                  pdf.addNewPage();
+                }
+                PdfOutline rootOutline = pdf.getOutlines(false);
+                if (rootOutline == null) {
+                  pdf.initializeOutlines();
+                  rootOutline = pdf.getOutlines(false);
+                }
 
-            // TODO: usar título do capítulo
-            PdfOutline chapterOutline = rootOutline.addOutline("Capítulo");
-            chapterOutline.addDestination(PdfExplicitDestination.createFit(pdf.getLastPage()));
+                PdfOutline chapterOutline = rootOutline.addOutline(capitulo.getTitulo());
+                chapterOutline.addDestination(PdfExplicitDestination.createFit(pdf.getLastPage()));
 
-            for (IElement element : convertToElements) {
-              pdfDocument.add((IBlockElement) element);
-            }
-            // TODO: não adicionar página depois do último capítulo
-            pdfDocument.add(new AreaBreak(AreaBreakType.NEXT_PAGE));
-          });
+                for (IElement element : convertToElements) {
+                  pdfDocument.add((IBlockElement) element);
+                }
+                // TODO: não adicionar página depois do último capítulo
+                pdfDocument.add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+              });
 
     } catch (Exception ex) {
-      throw new IllegalStateException("Erro ao gerar PDF: " + arquivoSaida.toAbsolutePath(), ex);
+      throw new IllegalStateException(
+          "Erro ao gerar PDF: " + ebook.getArquivoSaida().toAbsolutePath(), ex);
     }
   }
 }
