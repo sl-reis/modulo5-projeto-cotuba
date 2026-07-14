@@ -10,13 +10,17 @@ import com.itextpdf.layout.element.AreaBreak;
 import com.itextpdf.layout.element.IBlockElement;
 import com.itextpdf.layout.element.IElement;
 import com.itextpdf.layout.properties.AreaBreakType;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Named;
+
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
-public class GeradorPDF {
+@ApplicationScoped
+@Named("geradorPDF")
+public class GeradorPDF implements GeradorEbook {
 
-  public void gerarPDF(Ebook ebook) {
+  public void gerar(Ebook ebook) {
     try (var writer = new PdfWriter(Files.newOutputStream(ebook.getArquivoSaida()));
         var pdf = new PdfDocument(writer);
         var pdfDocument = new Document(pdf)) {

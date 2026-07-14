@@ -5,8 +5,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Comparator;
+
+import jakarta.enterprise.context.ApplicationScoped;
 import org.apache.commons.cli.*;
 
+@ApplicationScoped
 public class LeitorOpcoesCLI {
   public ParametrosCotubaDTO ler(String[] args) {
     var options = new Options();

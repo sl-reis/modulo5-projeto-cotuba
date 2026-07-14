@@ -1,5 +1,8 @@
 package br.com.unipds;
 
+import jakarta.enterprise.inject.se.SeContainer;
+import jakarta.enterprise.inject.se.SeContainerInitializer;
+
 public class Main {
 
   void main(String[] args) {
@@ -11,12 +14,13 @@ public class Main {
 
   int executar(String[] args) {
     boolean modoVerboso = false;
-    try {
-      LeitorOpcoesCLI leitorOpcoesCLI = new LeitorOpcoesCLI();
+
+    try (SeContainer container = SeContainerInitializer.newInstance().initialize()) {
+      LeitorOpcoesCLI leitorOpcoesCLI = container.select(LeitorOpcoesCLI.class).get();
       ParametrosCotubaDTO parametrosCotubaDTO = leitorOpcoesCLI.ler(args);
       modoVerboso = parametrosCotubaDTO.isModoVerboso();
 
-      CotubaService cotubaService = new CotubaService();
+      CotubaService cotubaService = container.select(CotubaService.class).get();
       cotubaService.executar(parametrosCotubaDTO);
 
       System.out.println("Arquivo gerado com sucesso: " + parametrosCotubaDTO.getArquivoSaida());

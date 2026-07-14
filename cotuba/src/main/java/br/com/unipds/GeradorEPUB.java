@@ -2,8 +2,9 @@ package br.com.unipds;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Named;
 import nl.siegmann.epublib.domain.Author;
 import nl.siegmann.epublib.domain.Book;
 import nl.siegmann.epublib.domain.GuideReference;
@@ -11,9 +12,11 @@ import nl.siegmann.epublib.domain.Resource;
 import nl.siegmann.epublib.epub.EpubWriter;
 import nl.siegmann.epublib.service.MediatypeService;
 
-public class GeradorEPUB {
+@ApplicationScoped
+@Named("geradorEPUB")
+public class GeradorEPUB implements GeradorEbook {
 
-  public void gerarEpub(Ebook ebook) {
+  public void gerar(Ebook ebook) {
     try {
       var epub = new Book();
 
