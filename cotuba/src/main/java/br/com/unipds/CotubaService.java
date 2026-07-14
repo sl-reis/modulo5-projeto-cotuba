@@ -1,8 +1,9 @@
 package br.com.unipds;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Any;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
-import jakarta.inject.Named;
 
 import java.util.List;
 
@@ -15,22 +16,18 @@ public class CotubaService {
 
   private final RepositorioMarkdowns repositorioMarkdowns;
 
-  private final GeradorEbook geradorPDF;
-
-  private final GeradorEbook geradorEPUB;
+  private final Instance<GeradorEbook> geradoresEbook;
 
   @Inject
   public CotubaService(
       RenderizadorMarkdown renderizadorMarkdown,
       LeitorPropriedadesEbook leitorPropriedadesEbook,
       RepositorioMarkdowns repositorioMarkdowns,
-      @Named("geradorPDF") GeradorEbook geradorPDF,
-      @Named("geradorEPUB") GeradorEbook geradorEPUB) {
+      @Any Instance<GeradorEbook> geradoresEbook) {
     this.renderizadorMarkdown = renderizadorMarkdown;
     this.leitorPropriedadesEbook = leitorPropriedadesEbook;
     this.repositorioMarkdowns = repositorioMarkdowns;
-    this.geradorPDF = geradorPDF;
-    this.geradorEPUB = geradorEPUB;
+    this.geradoresEbook = geradoresEbook;
   }
 
   public void executar(ParametrosCotubaDTO parametrosCotubaDTO) {
@@ -46,14 +43,8 @@ public class CotubaService {
     ebook.setArquivoSaida(parametrosCotubaDTO.getArquivoSaida());
     ebook.setFormato(parametrosCotubaDTO.getFormato());
 
-    GeradorEbook geradorEbook;
-    if (FormatoEbook.PDF.equals(ebook.getFormato())) {
-      geradorEbook = geradorPDF;
-    } else if (FormatoEbook.EPUB.equals(ebook.getFormato())) {
-      geradorEbook = geradorEPUB;
-    } else {
-      throw new IllegalArgumentException("Formato de ebook não suportado: " + ebook.getFormato());
-    }
+    GeradorEbook geradorEbook =
+        geradoresEbook.select(FormatoEbookFilter.of(ebook.getFormato())).get();
     geradorEbook.gerar(ebook);
   }
 }
