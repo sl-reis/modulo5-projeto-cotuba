@@ -4,5 +4,5 @@ import java.nio.file.Path;
 import java.util.List;
 
 public interface RepositorioMarkdowns {
-  public List<Capitulo> buscar(Path diretorioMD);
+  public List<Markdown> buscar(Path diretorioMD);
 }

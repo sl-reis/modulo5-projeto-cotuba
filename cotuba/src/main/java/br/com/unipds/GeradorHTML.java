@@ -16,12 +16,12 @@ public class GeradorHTML implements GeradorEbook {
 
   @Override
   public void gerar(Ebook ebook) {
-    Path arquivoSaida = ebook.getArquivoSaida();
+    Path arquivoSaida = ebook.arquivoSaida();
     try {
       Path diretorioHTML = Files.createDirectory(arquivoSaida);
       int i = 1;
       Map<Capitulo, Path> capituloParaArquivoHTML = new LinkedHashMap<>();
-      for (Capitulo capitulo : ebook.getCapitulos()) {
+      for (Capitulo capitulo : ebook.capitulos()) {
         String nomeArquivoHTML = obterNomeArquivoHTML(i, capitulo);
         Path arquivoHTML = diretorioHTML.resolve(nomeArquivoHTML);
         capituloParaArquivoHTML.put(capitulo, arquivoHTML);
@@ -39,15 +39,14 @@ public class GeradorHTML implements GeradorEbook {
       Ebook ebook, Path diretorioHTML, Map<Capitulo, Path> capituloParaArquivoHTML)
       throws IOException {
     String itensSumarioHTML =
-        ebook.getCapitulos().stream()
+        ebook.capitulos().stream()
             .map(
                 capitulo -> {
                   return """
                   <li><a href="%s">%s</a></li>
                     """
                       .formatted(
-                          capituloParaArquivoHTML.get(capitulo).getFileName(),
-                          capitulo.getTitulo());
+                          capituloParaArquivoHTML.get(capitulo).getFileName(), capitulo.titulo());
                 })
             .collect(Collectors.joining());
 
@@ -69,7 +68,7 @@ public class GeradorHTML implements GeradorEbook {
                   </body>
                   </html>
                   """
-            .formatted(ebook.getTitulo(), ebook.getTitulo(), ebook.getAutor(), itensSumarioHTML);
+            .formatted(ebook.titulo(), ebook.titulo(), ebook.autor(), itensSumarioHTML);
     Path arquivoIndex = diretorioHTML.resolve("index.html");
     Files.writeString(arquivoIndex, sumarioHTML, StandardCharsets.UTF_8);
   }
@@ -88,12 +87,12 @@ public class GeradorHTML implements GeradorEbook {
                   </body>
                   </html>
                   """
-            .formatted(capitulo.getTitulo(), capitulo.getHtml());
+            .formatted(capitulo.titulo(), capitulo.html());
     Files.writeString(arquivoHTML, html, StandardCharsets.UTF_8);
   }
 
   private String obterNomeArquivoHTML(int i, Capitulo capitulo) {
-    String tituloLimpo = capitulo.getTitulo().toLowerCase().replaceAll("\\W", "");
+    String tituloLimpo = capitulo.titulo().toLowerCase().replaceAll("\\W", "");
     return "%02d-%s.html".formatted(i, tituloLimpo);
   }
 }

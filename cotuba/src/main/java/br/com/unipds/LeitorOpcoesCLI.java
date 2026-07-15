@@ -50,7 +50,6 @@ public class LeitorOpcoesCLI {
       Path arquivoDeSaida;
       boolean modoVerboso = false;
 
-      ParametrosCotubaDTO parametrosCotubaDTO = new ParametrosCotubaDTO();
       String nomeDoDiretorioDosMD = cmd.getOptionValue("dir");
 
       if (nomeDoDiretorioDosMD != null) {
@@ -94,11 +93,8 @@ public class LeitorOpcoesCLI {
 
       modoVerboso = cmd.hasOption("verbose");
 
-      parametrosCotubaDTO.setFormato(formato);
-      parametrosCotubaDTO.setArquivoSaida(arquivoDeSaida);
-      parametrosCotubaDTO.setDiretorioMD(diretorioDosMD);
-      parametrosCotubaDTO.setModoVerboso(modoVerboso);
-      return parametrosCotubaDTO;
+      return new ParametrosCotubaDTO(diretorioDosMD, formato, arquivoDeSaida, modoVerboso);
+
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }

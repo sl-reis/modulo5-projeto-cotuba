@@ -32,19 +32,24 @@ public class CotubaService {
 
   public void executar(ParametrosCotubaDTO parametrosCotubaDTO) {
 
-    List<Capitulo> capitulos = repositorioMarkdowns.buscar(parametrosCotubaDTO.getDiretorioMD());
+    List<Markdown> markdowns = repositorioMarkdowns.buscar(parametrosCotubaDTO.diretorioMD());
 
-    renderizadorMarkdown.renderizar(capitulos);
+    List<Capitulo> capitulos = renderizadorMarkdown.renderizar(markdowns);
 
-    Ebook ebook = new Ebook();
-    leitorPropriedadesEbook.ler(parametrosCotubaDTO.getDiretorioMD(), ebook);
+    PropriedadesEbook propriedadesEbook =
+        leitorPropriedadesEbook.ler(parametrosCotubaDTO.diretorioMD());
 
-    ebook.setCapitulos(capitulos);
-    ebook.setArquivoSaida(parametrosCotubaDTO.getArquivoSaida());
-    ebook.setFormato(parametrosCotubaDTO.getFormato());
+    Ebook ebook =
+        EbookBuilder.builder()
+            .titulo(propriedadesEbook.titulo())
+            .autor(propriedadesEbook.autor())
+            .capitulos(capitulos)
+            .arquivoSaida(parametrosCotubaDTO.arquivoSaida())
+            .formato(parametrosCotubaDTO.formato())
+            .build();
 
-    GeradorEbook geradorEbook =
-        geradoresEbook.select(FormatoEbookFilter.of(ebook.getFormato())).get();
+    FormatoEbook formato = ebook.formato();
+    GeradorEbook geradorEbook = geradoresEbook.select(FormatoEbookFilter.of(formato)).get();
     geradorEbook.gerar(ebook);
   }
 }

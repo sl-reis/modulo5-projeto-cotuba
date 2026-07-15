@@ -18,12 +18,12 @@ public class Main {
     try (SeContainer container = SeContainerInitializer.newInstance().initialize()) {
       LeitorOpcoesCLI leitorOpcoesCLI = container.select(LeitorOpcoesCLI.class).get();
       ParametrosCotubaDTO parametrosCotubaDTO = leitorOpcoesCLI.ler(args);
-      modoVerboso = parametrosCotubaDTO.isModoVerboso();
+      modoVerboso = parametrosCotubaDTO.modoVerboso();
 
       CotubaService cotubaService = container.select(CotubaService.class).get();
       cotubaService.executar(parametrosCotubaDTO);
 
-      System.out.println("Arquivo gerado com sucesso: " + parametrosCotubaDTO.getArquivoSaida());
+      System.out.println("Arquivo gerado com sucesso: " + parametrosCotubaDTO.arquivoSaida());
       return 0;
 
     } catch (Exception ex) {

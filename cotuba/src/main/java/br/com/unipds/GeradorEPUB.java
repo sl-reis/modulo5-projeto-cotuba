@@ -19,17 +19,17 @@ public class GeradorEPUB implements GeradorEbook {
     try {
       var epub = new Book();
 
-      epub.getMetadata().addTitle(ebook.getTitulo());
-      epub.getMetadata().addAuthor(new Author(ebook.getAutor()));
+      epub.getMetadata().addTitle(ebook.titulo());
+      epub.getMetadata().addAuthor(new Author(ebook.autor()));
 
       boolean[] ehPrimeiroCapitulo = {true};
 
       ebook
-          .getCapitulos()
+          .capitulos()
           .forEach(
               capitulo -> {
-                String html = capitulo.getHtml();
-                String tituloCapitulo = escapeXhtml(capitulo.getTitulo());
+                String html = capitulo.html();
+                String tituloCapitulo = escapeXhtml(capitulo.titulo());
                 String epubHtml =
                     """
                                                                 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -55,15 +55,15 @@ public class GeradorEPUB implements GeradorEbook {
       var epubWriter = new EpubWriter();
 
       try {
-        epubWriter.write(epub, Files.newOutputStream(ebook.getArquivoSaida()));
+        epubWriter.write(epub, Files.newOutputStream(ebook.arquivoSaida()));
       } catch (IOException ex) {
         throw new IllegalStateException(
-            "Erro ao criar arquivo EPUB: " + ebook.getArquivoSaida().toAbsolutePath(), ex);
+            "Erro ao criar arquivo EPUB: " + ebook.arquivoSaida().toAbsolutePath(), ex);
       }
 
     } catch (Exception ex) {
       throw new IllegalStateException(
-          "Erro ao gerar EPUB: " + ebook.getArquivoSaida().toAbsolutePath(), ex);
+          "Erro ao gerar EPUB: " + ebook.arquivoSaida().toAbsolutePath(), ex);
     }
   }
 

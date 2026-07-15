@@ -13,7 +13,7 @@ import java.util.Properties;
 public class LeitorPropriedadesEbookArquivo implements LeitorPropriedadesEbook {
 
   @Override
-  public void ler(Path diretorioMD, Ebook ebook) {
+  public PropriedadesEbook ler(Path diretorioMD) {
 
     Path arquivoProperties = diretorioMD.resolve("ebook.properties");
     if (!Files.exists(arquivoProperties)) {
@@ -34,9 +34,8 @@ public class LeitorPropriedadesEbookArquivo implements LeitorPropriedadesEbook {
     String autor = properties.getProperty(propriedadeAutor);
 
     validarPropriedade(titulo, propriedadeTitulo);
-    ebook.setTitulo(titulo);
     validarPropriedade(autor, propriedadeAutor);
-    ebook.setAutor(autor);
+    return new PropriedadesEbook(titulo, autor);
   }
 
   private void validarPropriedade(String valor, String propriedade) {
