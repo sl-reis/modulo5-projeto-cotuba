@@ -3,6 +3,7 @@ package br.com.unipds.cotuba.application;
 import br.com.unipds.cotuba.domain.*;
 import br.com.unipds.cotuba.dto.ParametrosCotubaDTO;
 import br.com.unipds.cotuba.dto.PropriedadesEbook;
+import br.com.unipds.cotuba.plugin.CotubaPlugin;
 import br.com.unipds.cotuba.ports.in.CotubaUseCase;
 import br.com.unipds.cotuba.ports.out.GeradorEbook;
 import br.com.unipds.cotuba.ports.out.LeitorPropriedadesEbook;
@@ -16,6 +17,7 @@ import jakarta.inject.Inject;
 import org.jmolecules.ddd.annotation.Service;
 
 import java.util.List;
+import java.util.ServiceLoader;
 
 @Service
 @ApplicationScoped
@@ -62,5 +64,10 @@ public class CotubaService implements CotubaUseCase {
     FormatoEbook formato = ebook.formato();
     GeradorEbook geradorEbook = geradoresEbook.select(FormatoEbookFilter.of(formato)).get();
     geradorEbook.gerar(ebook, parametrosCotubaDTO.arquivoSaida());
+
+    ServiceLoader<CotubaPlugin> plugins = ServiceLoader.load(CotubaPlugin.class);
+    for (CotubaPlugin cotubaPlugin : plugins) {
+      cotubaPlugin.aposGeracao(ebook);
+    }
   }
 }
