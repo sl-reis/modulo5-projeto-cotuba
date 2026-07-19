@@ -2,19 +2,11 @@ package br.com.unipds.estatisticas;
 
 import br.com.unipds.cotuba.domain.Capitulo;
 import br.com.unipds.cotuba.domain.Ebook;
-import br.com.unipds.cotuba.plugin.CotubaPlugin;
+import br.com.unipds.cotuba.plugin.CotubaPluginAposGeracao;
 import com.itextpdf.styledxmlparser.jsoup.Jsoup;
 import com.itextpdf.styledxmlparser.jsoup.nodes.Document;
-import com.itextpdf.styledxmlparser.jsoup.nodes.Element;
 
-import java.util.Map;
-
-public class PluginEstatisticas implements CotubaPlugin {
-
-    @Override
-    public String aposRenderizacao(String s) {
-        return "";
-    }
+public class PluginEstatisticas implements CotubaPluginAposGeracao {
 
     @Override
     public void aposGeracao(Ebook ebook) {
