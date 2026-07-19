@@ -31,10 +31,8 @@ public class PluginEstatisticas implements CotubaPlugin {
             }
         }
 
-        for (Map.Entry<String, Integer> contagem : contadorPalavras.entrySet()) {
-            String palavra = contagem.getKey();
-            Integer ocorrencias = contagem.getValue();
-            System.out.printf("'%s': %d\n", palavra, ocorrencias);
+        for (ContadorPalavras.ContagemPalavras contagem : contadorPalavras) {
+            System.out.printf("'%s': %d\n", contagem.palavra(), contagem.ocorrencias());
         }
     }
 }
