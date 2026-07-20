@@ -3,8 +3,9 @@ package br.com.unipds.estatisticas;
 import br.com.unipds.cotuba.domain.Capitulo;
 import br.com.unipds.cotuba.domain.Ebook;
 import br.com.unipds.cotuba.plugin.CotubaPluginAposGeracao;
-import com.itextpdf.styledxmlparser.jsoup.Jsoup;
-import com.itextpdf.styledxmlparser.jsoup.nodes.Document;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+
 
 public class PluginEstatisticas implements CotubaPluginAposGeracao {
 
